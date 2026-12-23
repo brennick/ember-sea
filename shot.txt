@@ -1,0 +1,1 @@
+--exp 0.92 --camh 64 --pitch -7.5 --fov 34 --camx 1250 --yaw -22 --sunel 19 --sunaz 42

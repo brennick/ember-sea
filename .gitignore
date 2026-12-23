@@ -1,0 +1,17 @@
+# build products
+/ember
+/dunesim
+/relayer
+# generated: rebuild with render.sh
+*.mov
+!/video/*.mov
+*.mov.sb-*
+*.f32
+*.pgm
+ember-sea-still-5k.png
+render.log
+# your own wallpaper settings, saved by install.py
+/backup/
+# early drafts
+shaders_v1.metal
+.DS_Store
