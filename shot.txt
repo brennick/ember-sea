@@ -1,1 +1,1 @@
---exp 0.92 --camh 64 --pitch -7.5 --fov 34 --camx 1250 --yaw -22 --sunel 19 --sunaz 42
+--rip 0.020 --sunaz -145 --sunel 13.5 --exp 1.70 --yaw -22 --pitch -8 --camh 70 --camx 900 --fov 28 --low 0.30 --wind 4 --ssg 0.915 --ssb 0.835

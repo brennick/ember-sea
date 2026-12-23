@@ -2,43 +2,45 @@
 
 An animated desert wallpaper for macOS, generated entirely from code. The camera glides over a sea of wind-blown dunes and loops without a visible seam. It moves on the lock screen, then settles to a still on the desktop.
 
-The idea was a wallpaper with the mood of *Dune*: vast sand, dusty light and slow, quiet movement. The scene itself is original. It isn't a recreation of any shot from the films, its colours are based on aerial photos of the Namib desert, and the project isn't affiliated with *Dune* or its rights holders.
+The idea was a wallpaper with the mood of *Dune*: vast sand, dusty light and slow, quiet movement. The scene itself is original. It isn't a recreation of any shot from the films, its shapes and colours are based on aerial photos of real deserts, and the project isn't affiliated with *Dune* or its rights holders.
 
-https://github.com/user-attachments/assets/0a95803e-7396-4592-8af6-f663611bccd6
+https://github.com/user-attachments/assets/63fd47df-750d-4a7e-9445-151484a76a6f
 
 ## Videos
 
 | Version | Resolution | Frame rate | Length | How to get it |
 | --- | --- | --- | --- | --- |
 | Short | 2560 × 1440 | 60 fps | 12 s excerpt, jumps when it repeats | [`video/ember-sea-preview-1440p.mov`](video/ember-sea-preview-1440p.mov) |
-| Full | 5120 × 2880 | 120 fps | 90 s, seamless loop | Too large for the repo, so generate it with the steps below |
+| Full | 4096 × 2304 | 240 fps | 2 min, seamless loop | Too large for the repo, so generate it with the steps below |
 
-Both are 10-bit HEVC in Display P3.
+Both are 10-bit HEVC in Display P3. The first version of Ember Sea (5K, 120 fps, 90 s) is in the [commit history](https://github.com/brennick/ember-sea/tree/d9c38ba).
 
-## Generate the 5K version
+## Generate the full version
 
-You need an Apple silicon Mac, the Xcode Command Line Tools (`xcode-select --install`), and about 1 GB of free space.
+You need an Apple silicon Mac, the Xcode Command Line Tools (`xcode-select --install`), and about 20 GB of free space.
 
 ```bash
 ./build.sh
 ./render.sh full
 ```
 
-This writes `ember-sea-5k-120fps.mov`. On an M5 Pro it takes about an hour, so keep the Mac plugged in with the lid open. The first run also simulates the dunes, which takes about 20 seconds.
+This writes `ember-sea-4k-240fps.mov` (about 0.9 GB). On an M5 Pro it takes about 5½ hours, so keep the Mac plugged in with the lid open. It renders in twelve pieces: if you stop it, run the same command again and it carries on from the last finished piece. The first run also simulates the dunes, which takes about two minutes. When it's finished you can delete the `pieces` folder (about 16 GB).
+
+By default it rests between frames so the graphics chip runs at about 80%. To go faster, use `DUTY=1 ./render.sh full`.
 
 Other outputs:
 
 ```bash
-./render.sh preview   # 12 s at 1440p, about a minute
-./render.sh still     # one 5K PNG, a few seconds
+./render.sh preview   # 12 s at 1440p, a few minutes
+./render.sh still     # one 5K PNG
 ```
 
-To change the look, edit `shot.txt`. It holds the exposure (`--exp`), camera height, pitch, position and direction (`--camh`, `--pitch`, `--camx`, `--yaw`), field of view (`--fov`), and sun height and direction (`--sunel`, `--sunaz`). Render a still to check it before starting the full version.
+To change the look, edit `shot.txt`. It holds the exposure (`--exp`), camera height, pitch, position and direction (`--camh`, `--pitch`, `--camx`, `--yaw`), field of view (`--fov`), sun height and direction (`--sunel`, `--sunaz`), ripple height in metres (`--rip`), and the amount of blown sand (`--wind`). Render a still to check it before starting the full version.
 
 ## Install as your wallpaper
 
 ```bash
-python3 install.py ember-sea-5k-120fps.mov
+python3 install.py ember-sea-4k-240fps.mov
 ```
 
 To undo it and restore your previous wallpaper:
@@ -55,19 +57,27 @@ Tested only on macOS 27.0 with Apple silicon.
 
 | File | Role |
 | --- | --- |
-| `dunesim.cpp` | Forms the dunes by moving slabs of sand with the wind, with wind shadows and avalanches (a Werner-style model). The field wraps at its edges. |
-| `shaders.metal` | Lights and renders the scene: soft sun shadows, two bounces of indirect light, wind ripples, volumetric dust, and sand blowing off the crests. |
+| `dunesim.cpp` | Forms rough dunes by moving slabs of sand with the wind (a Werner-style model). The field wraps at its edges. |
+| `dunes.cpp` | Refines them with a continuum model: wind speeding up over the slopes, sheltered air behind each crest, sand flow, and avalanches. |
+| `surface.cpp` | Fits the windward and avalanche faces separately and joins them, so crests stay sharp at any distance. Also works out how the wind bends over the terrain. |
+| `ripple.cpp` | Grows a tile of wind ripples grain hop by grain hop. |
+| `shaders.metal` | Lights and renders the scene: sunlight scattered by air and dust, shadows cast through the haze, three bounces of indirect light, ripples with their own shadows, avalanche tracks, and sand blowing off the crests. |
 | `main.swift` | Bakes the terrain and light, flies the camera, and encodes the video. |
-| `relayer.swift` | Re-encodes an existing video with temporal layers. |
+| `finish.swift` | Joins the pieces and encodes them with temporal layers. |
 | `install.py` | Installs or removes the wallpaper. |
-| `shot.txt` | Camera, sun and exposure settings. |
+| `shot.txt` | Camera, sun, exposure and wind settings. |
 
-**The loop.** The dune field repeats every 960 m in the direction of travel. The camera flies exactly that far, and all the dust and wind motion completes whole cycles in the same time.
+**The loop.** The dune field repeats every 960 m in the direction of travel. The camera flies exactly that far, and all the dust, wind and camera drift completes whole cycles in the same time.
 
-**Temporal layers.** When you unlock your Mac, macOS slows the video to a stop. In testing, a file without HEVC temporal layers failed at that moment and left a black screen. Setting `BaseLayerFrameRate` on the encoder fixed it. To fix a video of your own:
+**Frame rate and temporal layers.** When you unlock your Mac, macOS stretches the video out to ease it to a stop. Two things matter there:
+
+- A file without HEVC temporal layers failed at that moment and left a black screen. Setting `BaseLayerFrameRate` on the encoder fixed it.
+- With a 120 fps file, the slowdown showed only about 7 frames a second in one logged unlock. Apple's own video wallpapers are 240 fps, so this one is too.
+
+To add temporal layers to a video of your own:
 
 ```bash
-./relayer in.mov out.mov 4 15 0.8 b
+./finish fixed.mov 60 original.mov   # 60 = average Mbit/s
 ```
 
 ## License
