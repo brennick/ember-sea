@@ -69,3 +69,7 @@ Tested only on macOS 27.0 with Apple silicon.
 ```bash
 ./relayer in.mov out.mov 4 15 0.8 b
 ```
+
+## License
+
+[MIT](LICENSE). It covers both the code and the video.
