@@ -1,7 +1,8 @@
 // Joins rendered pieces and encodes them in one pass as 10-bit HEVC with temporal layers,
 // the structure macOS needs to ease a video wallpaper to a stop.
 //   ./finish out.mov 60 piece1.mov piece2.mov ...      (60 = average Mbit/s)
-// Also fixes a video of your own: ./finish fixed.mov 60 original.mov
+// Also works on a video of your own: ./finish fixed.mov 60 original.mov
+// Run marks.py on the result afterwards, or the end of the slowdown will stutter.
 import AVFoundation
 import VideoToolbox
 let a=CommandLine.arguments; guard a.count>3, let mbps=Double(a[2]) else { print("usage: finish out.mov mbps in1.mov [in2.mov ...]"); exit(1) }

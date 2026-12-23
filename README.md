@@ -64,20 +64,23 @@ Tested only on macOS 27.0 with Apple silicon.
 | `shaders.metal` | Lights and renders the scene: sunlight scattered by air and dust, shadows cast through the haze, three bounces of indirect light, ripples with their own shadows, avalanche tracks, and sand blowing off the crests. |
 | `main.swift` | Bakes the terrain and light, flies the camera, and encodes the video. |
 | `finish.swift` | Joins the pieces and encodes them with temporal layers. |
+| `marks.py` | Marks the frames where macOS may start using the higher layers. |
 | `install.py` | Installs or removes the wallpaper. |
 | `shot.txt` | Camera, sun, exposure and wind settings. |
 
 **The loop.** The dune field repeats every 960 m in the direction of travel. The camera flies exactly that far, and all the dust, wind and camera drift completes whole cycles in the same time.
 
-**Frame rate and temporal layers.** When you unlock your Mac, macOS stretches the video out to ease it to a stop. Two things matter there:
+**Frame rate and temporal layers.** When you unlock your Mac, macOS stretches the last 1.8 seconds of video over 5 seconds to ease it to a stop. Three things matter there:
 
 - A file without HEVC temporal layers failed at that moment and left a black screen. Setting `BaseLayerFrameRate` on the encoder fixed it.
-- With a 120 fps file, the slowdown showed only about 7 frames a second in one logged unlock. Apple's own video wallpapers are 240 fps, so this one is too.
+- The slower the video gets, the more frames it needs. Apple's own video wallpapers are 240 fps, so this one is too.
+- macOS normally plays only the lowest two layers. It adds the rest during the slowdown, and only at a second-layer frame marked as a safe place to switch. At 240 fps the encoder leaves those marks off, so the slowdown used a quarter of the frames and stuttered for the last two seconds. `marks.py` adds them to the file's index without touching the picture.
 
 To add temporal layers to a video of your own:
 
 ```bash
 ./finish fixed.mov 60 original.mov   # 60 = average Mbit/s
+python3 marks.py fixed.mov
 ```
 
 ## License
