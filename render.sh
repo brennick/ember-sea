@@ -22,6 +22,7 @@ case "$1" in
       touch pieces/$n.ok; echo "piece $((i+1)) of 12 finished"
     done
     ./finish ember-sea-4k-240fps.mov 60 pieces/*.mov
+    python3 marks.py ember-sea-4k-240fps.mov   # lets macOS use every frame as it eases the video to a stop
     echo "You can delete the pieces folder now." ;;
   *) echo "usage: ./render.sh preview | full | still"; exit 1 ;;
 esac
