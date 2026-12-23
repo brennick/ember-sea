@@ -1,17 +1,20 @@
 # build products
 /ember
 /dunesim
-/relayer
+/dunes
+/ripple
+/surface
+/finish
 # generated: rebuild with render.sh
+/pieces/
 *.mov
 !/video/*.mov
 *.mov.sb-*
 *.f32
+*.bin
 *.pgm
 ember-sea-still-5k.png
 render.log
 # your own wallpaper settings, saved by install.py
 /backup/
-# early drafts
-shaders_v1.metal
 .DS_Store
