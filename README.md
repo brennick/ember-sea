@@ -4,7 +4,7 @@ An animated desert wallpaper for macOS, generated entirely from code. The camera
 
 The idea was a wallpaper with the mood of *Dune*: vast sand, dusty light and slow, quiet movement. The scene itself is original. It isn't a recreation of any shot from the films, its colours are based on aerial photos of the Namib desert, and the project isn't affiliated with *Dune* or its rights holders.
 
-![Ember Sea](docs/still.jpg)
+https://github.com/user-attachments/assets/0a95803e-7396-4592-8af6-f663611bccd6
 
 ## Videos
 
